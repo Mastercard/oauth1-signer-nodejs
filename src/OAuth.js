@@ -118,14 +118,15 @@ OAuth.getBaseUriString = function getBaseUriString(uri) {
 
 	// Remove query and fragment
 	let baseUri=`${protocol}//${hostname}`;
-	const hasNonStandardPort = (
-		uriAsUrl.port !== undefined &&
-		uriAsUrl.port !== null &&
-		uriAsUrl.port!==443 &&
-		uriAsUrl.port!==80
+	// url.parse() returns the port as a string, or null when the URL has none.
+	// The port is left out when it is the default one for the scheme.
+	const port = uriAsUrl.port;
+	const isDefaultPort = (
+		(protocol === "http:" && port === "80") ||
+		(protocol === "https:" && port === "443")
 	);
-	if(hasNonStandardPort) {
-		baseUri = `${baseUri}:${uriAsUrl.port}`;
+	if(port && !isDefaultPort) {
+		baseUri = `${baseUri}:${port}`;
 	}
 	baseUri = `${baseUri}${pathname}`;
 
