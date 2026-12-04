@@ -1,6 +1,6 @@
 {
   "name": "mastercard-oauth1-signer",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Zero dependency library for generating a Mastercard API compliant OAuth signature.",
   "main": "src/OAuth.js",
   "types": "types/index.d.ts",
