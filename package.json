@@ -28,7 +28,7 @@
     "sinon": "^22.0.0"
   },
   "overrides": {
-    "serialize-javascript": "^7.0.7"
+    "serialize-javascript": "^7.1.5"
   },
   "publishConfig": {
     "registry": "https://registry.npmjs.org/"
