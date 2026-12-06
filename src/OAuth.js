@@ -194,20 +194,15 @@ OAuth.getOAuthParams = function getOAuthParams(consumerKey, payload, signatureMe
  * @return {String} A correctly constructed and escaped signature base string
  */
 OAuth.getSignatureBaseString = function getSignatureBaseString(httpMethod, baseUri, paramString) {
-
-	//encodeURIComponent doesnt encode * so doing it manually
-	let encodeParamsString = encodeURIComponent(paramString);
-	encodeParamsString = encodeParamsString.replace('*', '%2A');
-
 	const sbs =
 		// Uppercase HTTP method
 		`${httpMethod.toUpperCase()}&` +
 		// Base URI
-		`${encodeURIComponent(baseUri)}&` +
+		`${percentEncode(baseUri)}&` +
 		// OAuth parameter string
-		encodeParamsString;
+		percentEncode(paramString);
 
-	return sbs.replace(/!/, "%21");
+	return sbs;
 };
 
 /**
@@ -301,6 +296,17 @@ OAuth.toOAuthParamString = function toOAuthParamString(queryParamsMap, oauthPara
 
 	return allParams;
 };
+
+/**
+ * Percent encodes a string as per https://tools.ietf.org/html/rfc5849#section-3.6
+ * encodeURIComponent() leaves ! ' ( ) * as they are, so every occurrence of them is encoded here.
+ *
+ * @param {String} str String to encode
+ * @return {String} Percent encoded string, with only the unreserved characters of RFC 3986 left as they are
+ */
+function percentEncode(str) {
+	return encodeURIComponent(str).replace(/[!'()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
+}
 
 function validateSignatureMethod(method) {
 	if (!method 
