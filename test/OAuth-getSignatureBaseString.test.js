@@ -33,5 +33,31 @@ describe("OAuth Signer", function() {
 
 			assert.deepEqual("GET&https%3A%2F%2Fexample.com&param%3Dtoken1%3Atoken2", baseString);
 		});
+
+		it("Should encode every '*' and '!' in the parameter string", function() {
+			const uri = "https://example.com/?a=*&b=*&c=!&d=!";
+			const paramString = toOauthParamString(extractQueryParams(uri), new Map());
+			const baseString = getSignatureBaseString("GET", "https://example.com", paramString);
+
+			assert.deepEqual(baseString, "GET&https%3A%2F%2Fexample.com&a%3D%2A%26b%3D%2A%26c%3D%21%26d%3D%21");
+		});
+
+		it("Should encode parentheses and single quotes in the parameter string", function() {
+			const baseString = getSignatureBaseString("GET", "https://example.com", "filter=(a)&name='b'");
+
+			assert.deepEqual(baseString, "GET&https%3A%2F%2Fexample.com&filter%3D%28a%29%26name%3D%27b%27");
+		});
+
+		it("Should encode reserved characters in the base URI", function() {
+			const baseString = getSignatureBaseString("GET", "https://example.com/items(1)/a*b*c/x!/y!", "q=1");
+
+			assert.deepEqual(baseString, "GET&https%3A%2F%2Fexample.com%2Fitems%281%29%2Fa%2Ab%2Ac%2Fx%21%2Fy%21&q%3D1");
+		});
+
+		it("Should leave the unreserved characters as they are", function() {
+			const baseString = getSignatureBaseString("get", "https://example.com/A-z_0.9~", "a-b_c.d~e=A-z_0.9~");
+
+			assert.deepEqual(baseString, "GET&https%3A%2F%2Fexample.com%2FA-z_0.9~&a-b_c.d~e%3DA-z_0.9~");
+		});
 	});
 });
