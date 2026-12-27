@@ -36,5 +36,15 @@ describe("OAuth Signer", function() {
 			const paramString = toOAuthParamString(queryParams, oauthParams);
 			assert.equal(paramString, "0=0&A=A&A=a&B=B&a=A&a=a&b=b");
 		});
+
+		it("Should keep repeated parameters with the same value", function() {
+			const queryParams = OAuth.extractQueryParams("https://example.com/request?id=1&id=2&id=1");
+			assert.equal(toOAuthParamString(queryParams, new Map()), "id=1&id=1&id=2");
+		});
+
+		it("Should sort a name before longer names that start with it", function() {
+			const queryParams = OAuth.extractQueryParams("https://example.com/request?a%5B0%5D=1&a=2");
+			assert.equal(toOAuthParamString(queryParams, new Map()), "a=2&a%5B0%5D=1");
+		});
 	});
 });

@@ -55,7 +55,7 @@ OAuth.SignatureMethod = SignatureMethod;
  * https://tools.ietf.org/html/rfc5849#section-3.4.1.3
  *
  * @param {String} uri URL containing all query parameters that need to be signed
- * @return {Map<String, Set<String>} Sorted map of query parameter key/value pairs. Values for parameters with the same name are added into a list.
+ * @return {Map<String, String[]>} Sorted map of query parameter key/value pairs. Values for parameters with the same name are added into a list.
  */
 OAuth.extractQueryParams = function extractQueryParams(uri) {
 	uri = url.parse(uri);
@@ -74,10 +74,10 @@ OAuth.extractQueryParams = function extractQueryParams(uri) {
 		const idx = pair.indexOf("=");
 		let key = idx > 0 ? pair.substring(0, idx) : pair;
 		if(!queryPairs.has(key)) {
-			queryPairs.set(key, new Set());
+			queryPairs.set(key, []);
 		}
 		let value = idx > 0 && pair.length > idx + 1 ? pair.substring(idx + 1) : EMPTY_STRING;
-		queryPairs.get(key).add(value);
+		queryPairs.get(key).push(value);
 	}
 
 	return queryPairs;
@@ -256,7 +256,7 @@ OAuth.signSignatureBaseString = function signSignatureBaseString(sbs, signingKey
  * Lexicographically sort all parameters and concatenate them into a string as per
  * https://tools.ietf.org/html/rfc5849#section-3.4.1.3.2
  *
- * @param {Map<String, Set<String>>} queryParamsMap Map of all oauth parameters that need to be signed
+ * @param {Map<String, Iterable<String>>} queryParamsMap Map of all oauth parameters that need to be signed
  * @param {Map<String, String>} oauthParamsMap Map of OAuth parameters to be included in Authorization header
  * @return {String} Correctly encoded and sorted OAuth parameter string
  */
@@ -269,24 +269,21 @@ OAuth.toOAuthParamString = function toOAuthParamString(queryParamsMap, oauthPara
 		const entryValue = entry[1];
 
 		if (consolidatedParams.has(entryKey)) {
-			consolidatedParams.get(entryKey).add(entryValue);
+			consolidatedParams.set(entryKey, [...consolidatedParams.get(entryKey), entryValue]);
 		} else {
-			consolidatedParams.set(entryKey, new Set().add(entryValue));
+			consolidatedParams.set(entryKey, [entryValue]);
 		}
 	}
 
-	let consolidatedParamsAsc = new Map([...consolidatedParams.entries()].sort());
+	// Compare the names only: sorting whole entries would put "a%5B0%5D" before "a"
+	const consolidatedParamsAsc = [...consolidatedParams.entries()].sort(([a], [b]) => (a < b ? -1 : 1));
 	let allParams = "";
 
 	// Add all parameters to the parameter string for signing
 	for (const entry of consolidatedParamsAsc) {
 		const entryKey = entry[0];
-		let entryValues = entry[1];
-
 		// Keys with same name are sorted by their values
-		if (entryValues.size > 1) {
-			entryValues = new Set(Array.from(entryValues).sort());
-		}
+		const entryValues = [...entry[1]].sort();
 
 		for (const entryValue of entryValues) {
 			allParams = `${allParams}${entryKey}=${entryValue}&`;

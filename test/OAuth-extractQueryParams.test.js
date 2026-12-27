@@ -19,22 +19,22 @@ describe("OAuth Signer", function() {
 			// Format
 			const valuesFormat = queryParams.get("Format");
 			const valuesFormatArray = Array.from(valuesFormat.values());
-			assert.equal(valuesFormat instanceof Set, true);
-			assert.equal(valuesFormat.size, 2);
+			assert.equal(Array.isArray(valuesFormat), true);
+			assert.equal(valuesFormat.length, 2);
 			assert.deepEqual(valuesFormatArray, ["JSON", "XML"]);
 
 			// MerchantId
 			const valuesMerchantId = queryParams.get("MerchantId");
 			const valuesMerchantIdArray = Array.from(valuesMerchantId.values());
-			assert.equal(valuesMerchantId instanceof Set, true);
-			assert.equal(valuesMerchantId.size, 1);
+			assert.equal(Array.isArray(valuesMerchantId), true);
+			assert.equal(valuesMerchantId.length, 1);
 			assert.deepEqual(valuesMerchantIdArray, ["GOOGLE%20LTD%20ADWORDS%20%28CC%40GOOGLE.COM%29"]);
 
 			// Type
 			const valuesType = queryParams.get("Type");
 			const valuesTypeArray = Array.from(valuesType.values());
-			assert.equal(valuesType instanceof Set, true);
-			assert.equal(valuesType.size, 1);
+			assert.equal(Array.isArray(valuesType), true);
+			assert.equal(valuesType.length, 1);
 			assert.deepEqual(valuesTypeArray, ["ExactMatch"]);
 		});
 
